@@ -7,7 +7,8 @@ COPY frontend/ ./
 COPY resources/ /build/resources/
 RUN npm run build
 
-FROM python:3.14-slim-trixie AS runtime
+# Keep the Python patch version in sync with .python-version.
+FROM python:3.15-slim-trixie@sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d AS runtime
 
 LABEL org.opencontainers.image.source="https://github.com/ledomme/meshive" \
       org.opencontainers.image.licenses="AGPL-3.0-only"

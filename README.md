@@ -30,12 +30,14 @@ read-only model libraries. Architecture and operating procedures live in the
 
 ## Development
 
-Meshive can be run in development after installing the backend and frontend
-dependencies:
+Use the standard CPython version in [`.python-version`](.python-version) for
+local development. The container and GitHub Actions use the same release. The
+backend also supports Python 3.12 as its minimum version.
 
 ```bash
 cd backend
-python -m venv .venv
+python3.15 -m venv .venv
+source .venv/bin/activate
 pip install -e ".[dev]"
 uvicorn meshive.main:app --reload
 ```
