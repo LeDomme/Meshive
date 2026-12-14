@@ -5,6 +5,29 @@ All notable changes to Meshive are documented in this file. Releases follow
 
 ## [Unreleased]
 
+## [1.11.1] - 2026-12-14
+
+### Security
+
+- Require Pillow 13.0.0 or later within the 13.x series. The update fixes
+  upstream image-processing vulnerabilities, including issues in JPEG
+  decoding, PNG Exif parsing, and multi-frame image handling.
+  [Pillow security release notes](https://pillow.readthedocs.io/en/stable/releasenotes/13.0.0.html#security)
+
+### Maintenance
+
+- Migrated the container runtime, local development, and Python workflows to
+  standard CPython 3.15.3. The backend still supports Python 3.12.
+- Raised the minimum versions of google-re2 to 1.1.20261208 and pytest to 9.2.0.
+- Updated the frontend lockfile, including Pinia, Vue, Vue Router, Playwright,
+  the Vite Vue plugin, Vite, and vue-tsc.
+
+### CI
+
+- Updated the pinned setup-python, setup-node, and Docker login actions.
+- Added a backend test job for Python 3.12, GHCR cleanup unit tests in pull
+  request CI, and a check of the actual Python version in the built container.
+
 ## [1.11.0] - 2026-10-16
 
 ### Added
@@ -377,7 +400,9 @@ All notable changes to Meshive are documented in this file. Releases follow
 - Health endpoint reports the running application version.
 - Stable release tags publish semantic container tags and a GitHub Release.
 
-[Unreleased]: ../../compare/v1.10.0...HEAD
+[Unreleased]: ../../compare/v1.11.1...HEAD
+[1.11.1]: ../../compare/v1.11.0...v1.11.1
+[1.11.0]: ../../compare/v1.10.0...v1.11.0
 [1.10.0]: ../../compare/v1.9.1...v1.10.0
 [1.9.1]: ../../compare/v1.9.0...v1.9.1
 [1.9.0]: ../../compare/v1.8.0...v1.9.0
