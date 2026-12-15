@@ -5,6 +5,15 @@ All notable changes to Meshive are documented in this file. Releases follow
 
 ## [Unreleased]
 
+### Security
+
+- Refresh available Debian runtime package upgrades on new container builds,
+  retaining the pinned Python base image and existing distribution.
+- Check Docker base image updates weekly through Dependabot.
+- Scan both a freshly built candidate and the published stable image with
+  Trivy; summarize and flag High/Critical findings with reported fixed versions
+  without suppressing unfixed findings or failing builds solely on findings.
+
 ## [1.11.2] - 2026-12-15
 
 ### Security
