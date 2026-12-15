@@ -8,6 +8,8 @@ on:
     branches:
       - main
   workflow_dispatch:
+  schedule:
+    - cron: '17 5 * * 1'
 
 permissions:
   contents: read
@@ -22,13 +24,32 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Scan for committed secrets
-        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITLEAKS_ENABLE_COMMENTS: "false"
-          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "false"
-          GITLEAKS_ENABLE_SUMMARY: "false"
+      - name: Scan reachable Git history for secrets
+        run: |
+          set -euo pipefail
+          # The CLI runs without verbose findings or uploaded reports.
+          # Keep even unexpected scanner output out of public CI logs.
+          scan_log=$(mktemp)
+          trap 'rm -f "$scan_log"' EXIT
+          if docker run --rm \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --volume "$GITHUB_WORKSPACE:/repo:ro" \
+            --workdir /repo \
+            ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+            git /repo --log-opts="--all" --redact=100 --no-banner \
+            --gitleaks-ignore-path=/repo/.gitleaksignore --exit-code=23 \
+            >"$scan_log" 2>&1; then
+            echo "Gitleaks completed without findings."
+          else
+            status=$?
+            if [ "$status" -eq 23 ]; then
+              echo "::error::Potential secrets found. Run a redacted local scan to investigate."
+            else
+              echo "::error::Gitleaks could not complete (exit $status). Run the scanner locally to diagnose."
+            fi
+            exit "$status"
+          fi
 
   container-scan:
     runs-on: ubuntu-latest

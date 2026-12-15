@@ -1,0 +1,4 @@
+# Verified historical documentation placeholders: msh_pat_REPLACE_ME.
+# Scope exclusions to the exact commit, path, rule and line; keep the rule enabled.
+e63b3a644e3945a05d70644817d4408bb714d809:docs/api-tokens.md:curl-auth-header:29
+ef0109e7c58bb89d5f0072ad524bdca0861853b9:docs/api-tokens.md:curl-auth-header:29
