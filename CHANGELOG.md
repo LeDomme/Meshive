@@ -5,6 +5,30 @@ All notable changes to Meshive are documented in this file. Releases follow
 
 ## [Unreleased]
 
+## [1.11.2] - 2026-12-15
+
+### Security
+
+- Document how to protect temporary catalogue link tokens from upstream
+  reverse-proxy access logs, tracing, and external log exports.
+- Clarify the high-entropy API token hashing design and its distinction from
+  password hashing.
+
+### Maintenance
+
+- Validate installed Python runtime dependencies with `pip check` during
+  container builds.
+
+### CI
+
+- Add isolated Gitleaks and Trivy scans for pull requests, main pushes,
+  manual runs, and a weekly schedule.
+- Scan all locally reachable Git history with a digest-pinned Gitleaks image;
+  keep detailed findings out of public logs and exclude only two verified
+  historical documentation-placeholder fingerprints.
+- Report high and critical runtime image vulnerabilities without suppressing
+  unfixed upstream findings or blocking builds on the initial Trivy baseline.
+
 ## [1.11.1] - 2026-12-14
 
 ### Security
@@ -400,7 +424,8 @@ All notable changes to Meshive are documented in this file. Releases follow
 - Health endpoint reports the running application version.
 - Stable release tags publish semantic container tags and a GitHub Release.
 
-[Unreleased]: ../../compare/v1.11.1...HEAD
+[Unreleased]: ../../compare/v1.11.2...HEAD
+[1.11.2]: ../../compare/v1.11.1...v1.11.2
 [1.11.1]: ../../compare/v1.11.0...v1.11.1
 [1.11.0]: ../../compare/v1.10.0...v1.11.0
 [1.10.0]: ../../compare/v1.9.1...v1.10.0
