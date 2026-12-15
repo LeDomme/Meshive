@@ -31,8 +31,7 @@ RUN sed -i 's/Components: main$/Components: main non-free/' \
 WORKDIR /app
 
 COPY backend ./backend
-# Keep runtime packaging tools above the fix for CVE-2025-47273.
-RUN pip install --no-cache-dir --upgrade "setuptools>=78.1.1" ./backend \
+RUN pip install --no-cache-dir ./backend \
     && pip check
 
 COPY --from=frontend-build /build/frontend/dist ./frontend
