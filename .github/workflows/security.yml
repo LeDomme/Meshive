@@ -54,6 +54,9 @@ jobs:
   container-scan:
     name: Container scan (${{ matrix.target }})
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
     strategy:
       fail-fast: false
       matrix:
@@ -71,6 +74,14 @@ jobs:
       - name: Build local scan image
         if: matrix.target == 'candidate'
         run: docker build --tag meshive-security-scan:local .
+
+      - name: Log in to GitHub Container Registry
+        if: matrix.target == 'published'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Pull published stable image
         if: matrix.target == 'published'
