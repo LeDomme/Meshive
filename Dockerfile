@@ -31,7 +31,8 @@ RUN sed -i 's/Components: main$/Components: main non-free/' \
 WORKDIR /app
 
 COPY backend ./backend
-RUN pip install --no-cache-dir ./backend
+RUN pip install --no-cache-dir ./backend \
+    && pip check
 
 COPY --from=frontend-build /build/frontend/dist ./frontend
 COPY docker/permissions.sh docker/entrypoint.sh ./
