@@ -25,6 +25,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 RUN sed -i 's/Components: main$/Components: main non-free/' \
       /etc/apt/sources.list.d/debian.sources \
     && apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get upgrade --no-install-recommends --yes \
     && apt-get install --no-install-recommends --yes 7zip 7zip-rar gosu \
     && rm -rf /var/lib/apt/lists/*
 

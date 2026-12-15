@@ -52,7 +52,16 @@ jobs:
           fi
 
   container-scan:
+    name: Container scan (${{ matrix.target }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: candidate
+            image: meshive-security-scan:local
+          - target: published
+            image: ghcr.io/ledomme/meshive:latest
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -60,17 +69,60 @@ jobs:
           persist-credentials: false
 
       - name: Build local scan image
+        if: matrix.target == 'candidate'
         run: docker build --tag meshive-security-scan:local .
 
-      - name: Report container vulnerabilities
+      - name: Pull published stable image
+        if: matrix.target == 'published'
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: |
+          docker pull "$IMAGE"
+          docker image inspect --format '{{json .RepoDigests}}' "$IMAGE"
+
+      - name: Scan container vulnerabilities
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: image
-          image-ref: meshive-security-scan:local
+          image-ref: ${{ matrix.image }}
           scanners: vuln
-          format: table
+          format: json
+          output: ${{ runner.temp }}/trivy-report.json
           severity: HIGH,CRITICAL
           ignore-unfixed: "false"
           exit-code: "0"
           cache: "false"
           timeout: 10m
+
+      - name: Report vulnerabilities and available fixes
+        env:
+          IMAGE: ${{ matrix.image }}
+          REPORT: ${{ runner.temp }}/trivy-report.json
+        run: |
+          set -euo pipefail
+          trivy convert --format table --severity HIGH,CRITICAL --scanners vuln "$REPORT"
+
+          # Count package findings, not unique CVEs. Keep all findings visible.
+          total=$(jq '[.Results[]?.Vulnerabilities[]? | select(.Severity == "HIGH" or .Severity == "CRITICAL")] | length' "$REPORT")
+          fixable=$(jq '[.Results[]?.Vulnerabilities[]? | select(.Severity == "HIGH" or .Severity == "CRITICAL") | select((.FixedVersion // "") != "")] | length' "$REPORT")
+
+          {
+            echo "## Container security: $IMAGE"
+            echo
+            echo "- High/Critical package findings: $total"
+            echo "- Findings reporting an available fixed version: $fixable"
+            echo
+            if [ "$fixable" -gt 0 ]; then
+              echo 'Package findings with reported fixes (review applicability):'
+              echo
+              echo '~~~text'
+              jq -r '.Results[]? as $result | $result.Vulnerabilities[]? | select(.Severity == "HIGH" or .Severity == "CRITICAL") | select((.FixedVersion // "") != "") | [$result.Target, .Severity, .VulnerabilityID, .PkgName, .InstalledVersion, .FixedVersion] | @tsv' "$REPORT"
+              echo '~~~'
+              echo
+              echo 'The pip-vendored setuptools 70.3.0 finding for CVE-2025-47273 was previously verified as a metadata false positive for Meshive 1.11.2. Recheck if the image contents change.'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$fixable" -gt 0 ]; then
+            echo "::warning::$IMAGE has $fixable High/Critical package findings with reported fixes. Review the job summary, including applicability and known false positives."
+          fi

@@ -180,6 +180,8 @@ jobs:
           load: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
           tags: ${{ steps.metadata.outputs.tags }}
           labels: ${{ steps.metadata.outputs.labels }}
+          # Refresh APT packages for every image build, even with an unchanged base digest.
+          no-cache-filters: runtime
           cache-from: type=gha
           cache-to: type=gha,mode=max
           provenance: ${{ github.event_name != 'pull_request' && 'mode=max' || 'false' }}
