@@ -5,20 +5,29 @@ All notable changes to Meshive are documented in this file. Releases follow
 
 ## [Unreleased]
 
+## [1.11.3] - 2026-12-24
+
 ### Security
 
+- Update the locked Vite build dependency from 8.3.5 to 8.4.5, including
+  the security update in 8.4.4.
 - Refresh available Debian runtime package upgrades on new container builds,
   retaining the pinned Python base image and existing distribution.
 - Check Docker base image updates weekly through Dependabot.
 - Scan both a freshly built candidate and the published stable image with
   Trivy; summarize and flag High/Critical findings with reported fixed versions
   without suppressing unfixed findings or failing builds solely on findings.
-
 - Temporarily accept only the unfixed Pillow 13.0.0 finding CVE-2026-137940
   in the backend audit after verifying that Meshive does not use ImageMath;
   the exception expires on 2027-01-04 UTC and ceases to apply if a fixed
   version is reported or the affected API is referenced. All other findings
   remain blocking. Upgrade Pillow and remove the exception once a fix is available.
+
+### Maintenance
+
+- Raise the minimum Pydantic Settings version to 2.16.4.
+- Update the frontend lockfile: Pinia 4.1.1, Vue 3.5.48, Vue Router 5.7.6,
+  Playwright 1.66.1, Vite Vue plugin 6.1.2, and vue-tsc 3.4.4.
 
 ## [1.11.2] - 2026-12-15
 
@@ -439,7 +448,8 @@ All notable changes to Meshive are documented in this file. Releases follow
 - Health endpoint reports the running application version.
 - Stable release tags publish semantic container tags and a GitHub Release.
 
-[Unreleased]: ../../compare/v1.11.2...HEAD
+[Unreleased]: ../../compare/v1.11.3...HEAD
+[1.11.3]: ../../compare/v1.11.2...v1.11.3
 [1.11.2]: ../../compare/v1.11.1...v1.11.2
 [1.11.1]: ../../compare/v1.11.0...v1.11.1
 [1.11.0]: ../../compare/v1.10.0...v1.11.0
