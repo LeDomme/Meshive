@@ -14,6 +14,12 @@ All notable changes to Meshive are documented in this file. Releases follow
   Trivy; summarize and flag High/Critical findings with reported fixed versions
   without suppressing unfixed findings or failing builds solely on findings.
 
+- Temporarily accept only the unfixed Pillow 13.0.0 finding CVE-2026-137940
+  in the backend audit after verifying that Meshive does not use ImageMath;
+  the exception expires on 2027-01-04 UTC and ceases to apply if a fixed
+  version is reported or the affected API is referenced. All other findings
+  remain blocking. Upgrade Pillow and remove the exception once a fix is available.
+
 ## [1.11.2] - 2026-12-15
 
 ### Security

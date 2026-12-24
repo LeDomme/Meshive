@@ -45,11 +45,11 @@ jobs:
       - name: Run backend tests
         run: pytest backend/tests
 
-      - name: Run GHCR cleanup tests
+      - name: Run CI utility tests
         run: python -m unittest discover -s scripts/tests
 
       - name: Audit backend dependencies
-        run: pip-audit backend
+        run: python scripts/check_backend_audit.py
 
       - name: Test database migration
         env:
