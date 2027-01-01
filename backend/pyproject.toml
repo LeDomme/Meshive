@@ -16,7 +16,7 @@ dependencies = [
   "pillow>=13.0.0,<14",
   "pwdlib[argon2]>=0.3.1,<1",
   "pydantic-settings>=2.16.4,<3",
-  "python-multipart>=0.0.32,<1",
+  "python-multipart>=0.0.37,<1",
   "sqlalchemy>=2.0,<3",
   "uvicorn[standard]>=0.51.0,<1",
 ]
