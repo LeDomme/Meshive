@@ -49,7 +49,7 @@ jobs:
         run: python -m unittest discover -s scripts/tests
 
       - name: Audit backend dependencies
-        run: python scripts/check_backend_audit.py
+        run: pip-audit backend
 
       - name: Test database migration
         env:
