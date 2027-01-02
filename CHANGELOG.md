@@ -5,6 +5,12 @@ All notable changes to Meshive are documented in this file. Releases follow
 
 ## [Unreleased]
 
+### Security
+
+- Require Pillow 13.1.0 or later within the 13.x series to fix
+  CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9). Remove the temporary backend audit
+  exception and restore the unrestricted `pip-audit` check.
+
 ## [1.11.3] - 2026-12-24
 
 ### Security
